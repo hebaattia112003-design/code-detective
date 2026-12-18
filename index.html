@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Detective | المحقق البرمجي</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🕵️ CODE DETECTIVE</div>
+    <div class="top-info"><span id="progressText">التقدم: 0 / 6</span><span id="scoreText">النقاط: 0</span></div>
+  </header>
+
+  <main>
+    <section class="panel home-screen" id="homeScreen">
+      <div class="big-icon">🕵️‍♂️</div>
+      <p class="eyebrow">ملفات سرية • قسم التحقيقات البرمجية</p>
+      <h1>CODE DETECTIVE</h1>
+      <h2>المحقق البرمجي</h2>
+      <p class="intro">ستواجه ست قضايا متدرجة. افحص الأدلة، اكتب دوال Python، اختبر الحلول، واكتشف الأخطاء حتى تغلق جميع الملفات.</p>
+      <button class="primary" onclick="startGame()">🔍 ابدأ التحقيق</button>
+      <p class="small-note">تحتاج اللعبة إلى اتصال بالإنترنت لتحميل مشغل Python عند أول استخدام.</p>
+    </section>
+
+    <section class="panel hidden" id="casesScreen">
+      <div class="section-heading">
+        <div><p class="eyebrow">لوحة التحقيقات</p><h1>ملفات القضايا</h1></div>
+        <div class="stamp">سري للغاية</div>
+      </div>
+      <p class="intro">اختر القضية التالية. ستُفتح القضايا بالترتيب حتى تتدرّب على المهارات خطوة بخطوة.</p>
+      <div class="case-grid" id="caseGrid"></div>
+      <button class="secondary" onclick="goHome()">العودة للرئيسية</button>
+    </section>
+
+    <section class="panel hidden" id="caseScreen">
+      <div class="case-header">
+        <div><p class="eyebrow" id="caseNumber">القضية 001</p><h1 id="caseTitle"></h1></div>
+        <span class="difficulty" id="caseDifficulty"></span>
+      </div>
+      <div class="story-box">
+        <h3>📁 بلاغ القضية</h3>
+        <p id="caseStory"></p>
+      </div>
+      <div class="two-columns">
+        <div class="evidence-box">
+          <h3>🔎 الأدلة والمطلوب</h3>
+          <p id="caseTask"></p>
+          <div class="hint" id="caseHint"></div>
+          <button class="hint-button" onclick="toggleHint()">إظهار تلميح</button>
+        </div>
+        <div class="evidence-box">
+          <h3>🧰 مهارات التحقيق</h3>
+          <ul id="skillsList"></ul>
+          <p class="test-info" id="testInfo"></p>
+        </div>
+      </div>
+      <div class="editor-box">
+        <div class="editor-heading"><h3>💻 محرر Python</h3><span>اكتب الحل ثم شغّله</span></div>
+        <textarea id="pythonCode" dir="ltr" spellcheck="false" autocapitalize="off"></textarea>
+        <div class="editor-actions">
+          <button class="secondary" onclick="resetCode()">مسح</button>
+          <button class="primary" id="runButton" onclick="runCode()">▶ تشغيل واختبار</button>
+        </div>
+        <div id="output" class="output" aria-live="polite">نتيجة تشغيل الكود ستظهر هنا.</div>
+      </div>
+      <div class="bottom-actions">
+        <button class="secondary" onclick="backToCases()">العودة إلى القضايا</button>
+        <button class="primary hidden" id="nextButton" onclick="nextCase()">القضية التالية ←</button>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="finishScreen">
+      <div class="big-icon">🏆</div>
+      <p class="eyebrow">تم إغلاق جميع الملفات</p>
+      <h1>أحسنت أيها المحقق!</h1>
+      <p class="intro">أنهيت القضايا الست، وتدرّبت على بناء الدوال واستخدامها واختبارها وتصحيحها في مواقف مختلفة.</p>
+      <div class="final-score" id="finalScore"></div>
+      <button class="primary" onclick="restartGame()">إعادة التحقيق</button>
+    </section>
+  </main>
+
+  <footer>Code Detective • لعبة تعليمية لتطبيق مهارات Python</footer>
+  <script src="script.js"></script>
+</body>
+</html>
