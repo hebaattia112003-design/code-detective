@@ -1,15 +1,49 @@
+/* إعداد أساسي لتوحيد حساب المسافات والحواف */
 * { box-sizing: border-box; }
+
+/* ═══ متغيرات الألوان للوضع الليلي (الافتراضي) ═══ */
 :root {
-  --cyan: #42caff; --gold: #f5c451; --navy: #071a2d;
-  --glass: rgba(5, 22, 40, .86); --line: rgba(117, 208, 255, .35);
+  --cyan: #42caff;                  /* اللون السماوي للعناوين والحدود */
+  --gold: #f5c451;                  /* اللون الذهبي للأزرار والنقاط */
+  --navy: #071a2d;                  /* اللون الكحلي الداكن */
+  --glass: rgba(5, 22, 40, .72);    /* خلفية الألواح (قللي 0.72 لزيادة الشفافية) */
+  --line: rgba(117, 208, 255, .35); /* لون الحدود الرفيعة */
+  --text-main: #f3f8ff;             /* لون النص الأساسي */
+  --text-sub: #e0eaf5;              /* لون النص الفرعي */
+  --font-scale: 1;                  /* معامل تكبير وتصغير الخط (يتغير بالـ JS) */
 }
+
+/* ═══ متغيرات الألوان للوضع النهاري (Light Mode) ═══ */
+body.light-mode {
+  --cyan: #006c99;
+  --gold: #a66a00;
+  --glass: rgba(245, 249, 255, 0.90);
+  --line: rgba(0, 108, 153, 0.3);
+  --text-main: #0f2537;
+  --text-sub: #223b50;
+  /* خلفية اللعبة في الوضع النهاري (بدون مسار C:\ عشان تشتغل على أي جهاز) */
+  background:
+    linear-gradient(rgba(230, 240, 250, 0.65), rgba(215, 230, 245, 0.8)),
+    url("Screenshot 2026-12-18 182620.png") center / cover fixed no-repeat;
+  color: var(--text-main);
+}
+
+/* ═══ خلفية اللعبة الرئيسية لكل الصفحات (الوضع الليلي) ═══ */
 body {
-  margin: 0; min-height: 100vh; padding: 86px 18px 48px;
-  font-family: Tahoma, Arial, sans-serif; color: #f3f8ff;
+  margin: 0;
+  min-height: 100vh;
+  padding: 96px 18px 48px;
+  font-family: Tahoma, Arial, sans-serif;
+  color: var(--text-main);
+  font-size: calc(16px * var(--font-scale)); /* يتأثر بأزرار A+ / A- */
+  /* صورة الخلفية الثابتة لجميع الصفحات */
   background:
     linear-gradient(rgba(2, 12, 28, .28), rgba(2, 12, 28, .48)),
     url("Screenshot 2026-12-18 182620.png") center / cover fixed no-repeat;
+  transition:  0.3s ease, color 0.3s ease;
 }
+
+/* ═══ الشريط العلوي الثابت ═══ */
 .topbar {
   position: fixed;
   inset: 0 0 auto;
@@ -18,59 +52,94 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 5%;
-
-  /* شفافية خفيفة */
- background: rgba(3, 16, 31, 0.45);
-backdrop-filter: blur(5px);
--webkit-backdrop-filter: blur(8px);
-
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 4%;
+  background: rgba(3, 16, 31, 0.55); /* شفافية الشريط العلوي */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
+body.light-mode .topbar { background: rgba(255, 255, 255, 0.82); }
 
-.brand {
-  color: var(--cyan);
-  font-weight: bold;
-  direction: ltr;
-  letter-spacing: 1px;
+.brand { color: var(--cyan); font-weight: bold; direction: ltr; letter-spacing: 1px; }
+.top-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.top-info { display: flex; gap: 14px; color: #f8d987; font-size: 13px; }
+body.light-mode .top-info { color: #8c5900; font-weight: bold; }
+.tool-buttons { display: flex; gap: 6px; }
+.icon-btn {
+  padding: 6px 10px; font-size: 13px; border-radius: 8px;
+  background: rgba(66, 202, 255, 0.16); border: 1px solid var(--line); color: var(--text-main);
 }
 
-.top-info {
-  display: flex;
-  gap: 18px;
-  color: #f8d987;
-  font-size: 14px;
-}
-
-main {
-  width: 100%;
-  max-width: 1050px;
-  margin: 20px auto;
-}
-
+/* ═══ حاوية الصفحات واللوحة الزجاجية ═══ */
+main { width: 100%; max-width: 1050px; margin: 20px auto; }
 .panel {
-  width: 100%;
-  padding: 30px;
+  width: 100%; padding: 30px;
   background: var(--glass);
   border: 1px solid var(--line);
   border-radius: 22px;
   box-shadow: 0 16px 50px #0008;
-  backdrop-filter: blur(-100px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
+
+/* ═══ شفافية الصفحة الرئيسية فقط لإبراز صورة الغلاف ═══ */
+#homeScreen {
+  background: rgba(5, 22, 40, 0.42); /* قللي 0.42 لزيادة الشفافية */
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+body.light-mode #homeScreen { background: rgba(255, 255, 255, 0.58); }
+
+/* كلاس إخفاء الشاشات غير النشطة */
 .hidden { display: none !important; }
+
+/* تنسيق النصوص والعناوين */
 .home-screen { max-width: 700px; margin: 4vh auto; text-align: center; padding: 48px 30px; }
 .big-icon { font-size: 68px; }
-.eyebrow { color: var(--gold); letter-spacing: .5px; font-size: 14px; }
+.eyebrow { color: var(--gold); letter-spacing: .5px; font-size: calc(14px * var(--font-scale)); }
 h1 { color: var(--cyan); margin: 10px 0; font-size: clamp(27px, 4vw, 42px); }
 h2 { color: var(--gold); margin: 8px 0 20px; }
 h3 { color: var(--cyan); margin-top: 0; }
-.intro { color: #e0eaf5; line-height: 2; font-size: 17px; }
+.intro { color: var(--text-sub); line-height: 2; font-size: calc(17px * var(--font-scale)); }
 .small-note, footer { color: #a9c0d6; font-size: 12px; }
+body.light-mode .small-note, body.light-mode footer { color: #3d566c; }
+
+/* ═══ مربع تسجيل اسم الطالب وكود المجموعة (ملف المحقق) ═══ */
+.profile-box {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px auto 18px;
+  max-width: 520px;
+}
+.profile-box input, .teacher-filter input {
+  flex: 1;
+  min-width: 200px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(6, 19, 33, 0.72);
+  color: #f3f8ff;
+  font: 14px Tahoma, sans-serif;
+  outline: none;
+}
+body.light-mode .profile-box input, body.light-mode .teacher-filter input {
+  background: #ffffff;
+  color: #0f2537;
+}
+.profile-box input::placeholder, .teacher-filter input::placeholder { color: #9cb4c9; }
+
+/* ═══ تنسيق الأزرار (الأساسي والثانوي) ═══ */
 button { border: 0; border-radius: 10px; padding: 12px 22px; font: bold 16px Tahoma, sans-serif; cursor: pointer; transition: .2s; }
 button:hover { transform: translateY(-2px); filter: brightness(1.08); }
 button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-.primary { background: linear-gradient(135deg, #f5c451, #ffe39a); color: #12263c; }
-.secondary { background: rgba(66,202,255,.15); border: 1px solid var(--cyan); color: #eaf8ff; }
+.primary { background: linear-gradient(135deg, #f5c451, #ffe39a); color: #12263c; } /* الزر الذهبي */
+.secondary { background: rgba(66,202,255,.15); border: 1px solid var(--cyan); color: var(--text-main); } /* الزر الشفاف */
+
+/* ═══ تنسيق شبكة بطاقات القضايا الست ═══ */
 .section-heading, .case-header, .editor-heading, .editor-actions, .bottom-actions {
   display: flex; justify-content: space-between; align-items: center; gap: 14px;
 }
@@ -80,67 +149,95 @@ button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
   background: rgba(255,255,255,.08); border: 1px solid var(--line);
   border-radius: 15px; padding: 20px; display: flex; flex-direction: column; gap: 10px;
 }
-.case-card.locked { opacity: .48; }
+body.light-mode .case-card { background: rgba(255,255,255,.75); }
+.case-card.locked { opacity: .48; } /* شفافية البطاقة المقفولة */
 .case-card .case-icon { font-size: 35px; }
 .case-card h3 { margin: 0; }
-.case-card p { color: #d3e2ef; line-height: 1.7; flex: 1; margin: 0; }
+.case-card p { color: var(--text-sub); line-height: 1.7; flex: 1; margin: 0; }
 .status { color: var(--gold); font-size: 13px; }
+
+/* ═══ تنسيق شاشة القضية ومحرر Python ═══ */
 .case-header { margin-bottom: 20px; }
 .difficulty { color: var(--gold); border: 1px solid #b98c35; border-radius: 20px; padding: 7px 12px; white-space: nowrap; }
 .story-box, .evidence-box, .editor-box {
   background: rgba(255,255,255,.065); border: 1px solid rgba(255,255,255,.14);
   border-radius: 14px; padding: 20px; margin: 16px 0;
 }
-.story-box p, .evidence-box p { color: #e0eaf5; line-height: 1.9; }
+body.light-mode .story-box, body.light-mode .evidence-box, body.light-mode .editor-box {
+  background: rgba(255,255,255,.7);
+  border-color: rgba(0, 108, 153, 0.2);
+}
+.story-box p, .evidence-box p { color: var(--text-sub); line-height: 1.9; }
 .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-.evidence-box ul { color: #e0eaf5; line-height: 2; padding-right: 22px; }
-.hint { display: none; margin: 12px 0; padding: 12px; color: #ffe4a0; background: rgba(245,196,81,.1); border-radius: 8px; line-height: 1.8; }
+.evidence-box ul { color: var(--text-sub); line-height: 2; padding-right: 22px; }
+.hint { display: none; margin: 12px 0; padding: 12px; color: #ffe4a0; background: rgba(245,196,81,.12); border-radius: 8px; line-height: 1.8; }
+body.light-mode .hint { color: #6e4800; background: rgba(245,196,81,.22); }
 .hint.visible { display: block; }
 .hint-button { background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 8px 12px; font-size: 13px; }
 .test-info { font-size: 13px; color: #a9c0d6 !important; }
+body.light-mode .test-info { color: #3d566c !important; }
 .editor-heading span { color: #a9c0d6; font-size: 13px; }
+
+/* مربع كتابة كود Python */
 #pythonCode {
   width: 100%; min-height: 230px; resize: vertical; padding: 17px;
   border-radius: 10px; border: 1px solid #287fa5; outline: none;
-  background: #061321; color: #a6e8ff; font: 15px/1.7 Consolas, monospace;
+  background: #061321; color: #a6e8ff;
+  font: calc(15px * var(--font-scale))/1.7 Consolas, monospace;
   direction: ltr; text-align: left; tab-size: 4;
 }
+body.light-mode #pythonCode { background: #f0f6fc; color: #0b2d48; border-color: #6da3c7; }
 #pythonCode:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px #42caff22; }
 .editor-actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 12px; }
+
+/* مربع عرض النتيجة (صح / خطأ) */
 .output {
   min-height: 72px; margin-top: 16px; padding: 15px; border-radius: 10px;
   background: #030d18; border: 1px solid rgba(66,202,255,.2);
   color: #dceefa; white-space: pre-wrap; overflow-wrap: anywhere;
-  direction: ltr; text-align: left; font: 14px/1.7 Consolas, monospace;
+  direction: rtl; text-align: right; font: calc(14px * var(--font-scale))/1.7 Tahoma, sans-serif;
 }
-.output.success { border-color: #40d69a; color: #8af0c1; }
-.output.error { border-color: #ff7777; color: #ffb0b0; }
+body.light-mode .output { background: #e8f1f8; color: #0f2537; }
+.output.success { border-color: #40d69a; color: #8af0c1; } /* لون النجاح */
+body.light-mode .output.success { color: #0e6f47; background: #e3f9ef; }
+.output.error { border-color: #ff7777; color: #ffb0b0; } /* لون الخطأ */
+body.light-mode .output.error { color: #9c1f1f; background: #fdecec; }
+
+/* ═══ لوحة المعلم والتقارير التشخيصية ═══ */
+.teacher-filter { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.reports-list { display: flex; flex-direction: column; gap: 12px; }
+.report-card {
+  background: rgba(255,255,255,.07); border: 1px solid var(--line);
+  border-radius: 14px; padding: 16px; line-height: 1.8;
+}
+body.light-mode .report-card { background: rgba(255,255,255,.85); }
+.report-card strong { color: var(--gold); }
+
 .bottom-actions { margin-top: 20px; }
 .final-score { color: var(--gold); font-size: 28px; margin: 25px; }
 footer { text-align: center; padding: 18px; }
+
+/* ═══ تجاوب الشاشات الصغيرة (التابلت والموبايل) ═══ */
 @media (max-width: 760px) {
   .case-grid { grid-template-columns: 1fr 1fr; }
   .two-columns { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
-  body { padding: 78px 10px 30px; }
+  body { padding: 118px 10px 30px; }
   .panel { padding: 20px 14px; }
   .case-grid { grid-template-columns: 1fr; }
   .topbar { padding: 10px 12px; }
   .top-info { gap: 8px; font-size: 12px; }
-  .section-heading, .case-header { align-items: flex-start; }
+  .section-heading, .case-header { align-items: flex-start; flex-wrap: wrap; }
   .bottom-actions { flex-direction: column; align-items: stretch; }
   .bottom-actions button { width: 100%; }
 }
-/* خلفية شاشة إنهاء اللعبة فقط */
-#finishScreen {
-    background:
-        linear-gradient(
-            rgba(2, 12, 28, 0.45),
-            rgba(2, 12, 28, 0.65)
-        ),
-        url("finish-background.jpg") center center / cover no-repeat;
 
-    border: 1px solid rgba(117, 208, 255, 0.4);
-    border-radius: 22px;
+/* ═══ خلفية شاشة إنهاء اللعبة فقط (الكأس) ═══ */
+#finishScreen {
+  background:
+    linear-gradient(rgba(2, 12, 28, 0.45), rgba(2, 12, 28, 0.65)),
+    url("finish-background.jpg") center center / cover no-repeat;
+  border: 1px solid rgba(117, 208, 255, 0.4);
+  border-radius: 22px;
 }

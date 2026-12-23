@@ -1,87 +1,133 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Code Detective | المحقق البرمجي</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+  <meta charset="UTF-8"> <!-- دعم اللغة العربية والرموز -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- تجاوب الصفحة مع الموبايل والتابلت -->
+  <title>Code Detective | المحقق البرمجي</title> <!-- عنوان اللعبة في تبويب المتصفح -->
+  <link rel="stylesheet" href="style.css"> <!-- ربط ملف التنسيق والألوان والخلفيات -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script> <!-- مكتبة تشغيل بايثون داخل المتصفح -->
 </head>
 <body>
+
+  <!-- ═══ الشريط العلوي الثابت (موجود في جميع الصفحات) ═══ -->
   <header class="topbar">
-    <div class="brand">🕵️ CODE DETECTIVE</div>
-    <div class="top-info"><span id="progressText">التقدم: 0 / 6</span><span id="scoreText">النقاط: 0</span></div>
+    <div class="brand">🕵️ CODE DETECTIVE</div> <!-- اسم اللعبة -->
+    <div class="top-controls">
+      <div class="top-info">
+        <span id="studentBadge">المحقق: زائر</span> <!-- عرض اسم الطالب المسجل -->
+        <span id="progressText">التقدم: 0 / 6</span> <!-- عرض عدد القضايا المكتملة -->
+        <span id="scoreText">النقاط: 0</span> <!-- عرض مجموع النقاط -->
+      </div>
+      <!-- أزرار التحكم (حجم الخط، الوضع الليلي/النهاري، لوحة المعلم) -->
+      <div class="tool-buttons">
+        <button class="icon-btn" onclick="changeFontSize(1)" title="تكبير الخط">A+</button> <!-- تكبير الخط -->
+        <button class="icon-btn" onclick="changeFontSize(-1)" title="تصغير الخط">A-</button> <!-- تصغير الخط -->
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️</button> <!-- التبديل بين الليلي والنهاري -->
+        <button class="icon-btn" onclick="openTeacherDashboard()" title="لوحة المعلم والتقارير">📊 المعلم</button> <!-- فتح لوحة المعلم -->
+      </div>
+    </div>
   </header>
 
   <main>
+    <!-- ═══ 1. الصفحة الرئيسية (الغلاف الشفاف) ═══ -->
     <section class="panel home-screen" id="homeScreen">
       <div class="big-icon">🕵️‍♂️</div>
       <p class="eyebrow">ملفات سرية • قسم التحقيقات البرمجية</p>
       <h1>CODE DETECTIVE</h1>
       <h2>المحقق البرمجي</h2>
       <p class="intro">ستواجه ست قضايا متدرجة. افحص الأدلة، اكتب دوال Python، اختبر الحلول، واكتشف الأخطاء حتى تغلق جميع الملفات.</p>
-      <button class="primary" onclick="startGame()">🔍 ابدأ التحقيق</button>
-      <p class="small-note">تحتاج اللعبة إلى اتصال بالإنترنت لتحميل مشغل Python عند أول استخدام.</p>
+
+      <!-- حقول تسجيل اسم الطالب وكود المجموعة (ملف المحقق) -->
+      <div class="profile-box">
+        <input type="text" id="studentNameInput" placeholder="اكتب اسمك (ملف المحقق)" autocomplete="off"> <!-- حقل اسم الطالب -->
+        <input type="text" id="classCodeInput" placeholder="كود الفصل / المجموعة (اختياري)" autocomplete="off"> <!-- حقل كود الفصل -->
+      </div>
+
+      <button class="primary" onclick="startGame()">🔍 ابدأ التحقيق</button> <!-- زر بدء اللعبة والانتقال للقضايا -->
+      <p class="small-note">يُحفظ تقدمك تلقائياً على هذا الجهاز. تحتاج اللعبة إلى اتصال بالإنترنت لتحميل مشغل Python عند أول استخدام.</p>
     </section>
 
+    <!-- ═══ 2. شاشة عرض القضايا الست ═══ -->
     <section class="panel hidden" id="casesScreen">
       <div class="section-heading">
         <div><p class="eyebrow">لوحة التحقيقات</p><h1>ملفات القضايا</h1></div>
         <div class="stamp">سري للغاية</div>
       </div>
       <p class="intro">اختر القضية التالية. ستُفتح القضايا بالترتيب حتى تتدرّب على المهارات خطوة بخطوة.</p>
-      <div class="case-grid" id="caseGrid"></div>
-      <button class="secondary" onclick="goHome()">العودة للرئيسية</button>
+      <div class="case-grid" id="caseGrid"></div> <!-- مكان توليد بطاقات القضايا تلقائياً من script.js -->
+      <button class="secondary" onclick="goHome()">العودة للرئيسية</button> <!-- زر الرجوع للغلاف -->
     </section>
 
+    <!-- ═══ 3. شاشة حل القضية ومحرر بايثون ═══ -->
     <section class="panel hidden" id="caseScreen">
       <div class="case-header">
-        <div><p class="eyebrow" id="caseNumber">القضية 001</p><h1 id="caseTitle"></h1></div>
-        <span class="difficulty" id="caseDifficulty"></span>
+        <div><p class="eyebrow" id="caseNumber">القضية 001</p><h1 id="caseTitle"></h1></div> <!-- رقم وعنوان القضية -->
+        <span class="difficulty" id="caseDifficulty"></span> <!-- مستوى الصعوبة -->
       </div>
       <div class="story-box">
         <h3>📁 بلاغ القضية</h3>
-        <p id="caseStory"></p>
+        <p id="caseStory"></p> <!-- قصة القضية -->
       </div>
       <div class="two-columns">
         <div class="evidence-box">
           <h3>🔎 الأدلة والمطلوب</h3>
-          <p id="caseTask"></p>
-          <div class="hint" id="caseHint"></div>
-          <button class="hint-button" onclick="toggleHint()">إظهار تلميح</button>
+          <p id="caseTask"></p> <!-- المهمة المطلوبة من الطالب -->
+          <div class="hint" id="caseHint"></div> <!-- نص التلميح (مخفي افتراضياً) -->
+          <button class="hint-button" onclick="toggleHint()">إظهار تلميح</button> <!-- زر إظهار/إخفاء التلميح -->
         </div>
         <div class="evidence-box">
           <h3>🧰 مهارات التحقيق</h3>
-          <ul id="skillsList"></ul>
-          <p class="test-info" id="testInfo"></p>
+          <ul id="skillsList"></ul> <!-- قائمة المهارات البرمجية للقضية -->
+          <p class="test-info" id="testInfo"></p> <!-- ملاحظة عدد حالات الاختبار -->
         </div>
       </div>
+      <!-- محرر كتابة كود Python -->
       <div class="editor-box">
         <div class="editor-heading"><h3>💻 محرر Python</h3><span>اكتب الحل ثم شغّله</span></div>
-        <textarea id="pythonCode" dir="ltr" spellcheck="false" autocapitalize="off"></textarea>
+        <textarea id="pythonCode" dir="ltr" spellcheck="false" autocapitalize="off"></textarea> <!-- مربع كتابة الكود -->
         <div class="editor-actions">
-          <button class="secondary" onclick="resetCode()">مسح</button>
-          <button class="primary" id="runButton" onclick="runCode()">▶ تشغيل واختبار</button>
+          <button class="secondary" onclick="resetCode()">مسح</button> <!-- زر مسح واستعادة الكود المبدئي -->
+          <button class="primary" id="runButton" onclick="runCode()">▶ تشغيل واختبار</button> <!-- زر تشغيل الكود واختباره -->
         </div>
-        <div id="output" class="output" aria-live="polite">نتيجة تشغيل الكود ستظهر هنا.</div>
+        <div id="output" class="output" aria-live="polite">نتيجة تشغيل الكود ستظهر هنا.</div> <!-- مربع عرض النتيجة والخطأ/النجاح -->
       </div>
       <div class="bottom-actions">
-        <button class="secondary" onclick="backToCases()">العودة إلى القضايا</button>
-        <button class="primary hidden" id="nextButton" onclick="nextCase()">القضية التالية ←</button>
+        <button class="secondary" onclick="backToCases()">العودة إلى القضايا</button> <!-- زر العودة لقائمة القضايا -->
+        <button class="primary hidden" id="nextButton" onclick="nextCase()">القضية التالية ←</button> <!-- يظهر فقط بعد حل القضية -->
       </div>
     </section>
 
+    <!-- ═══ 4. شاشة النهاية والفوز ═══ -->
     <section class="panel hidden" id="finishScreen">
       <div class="big-icon">🏆</div>
       <p class="eyebrow">تم إغلاق جميع الملفات</p>
       <h1>أحسنت أيها المحقق!</h1>
       <p class="intro">أنهيت القضايا الست، وتدرّبت على بناء الدوال واستخدامها واختبارها وتصحيحها في مواقف مختلفة.</p>
-      <div class="final-score" id="finalScore"></div>
-      <button class="primary" onclick="restartGame()">إعادة التحقيق</button>
+      <div class="final-score" id="finalScore"></div> <!-- عرض الدرجة النهائية -->
+      <div class="bottom-actions" style="justify-content: center;">
+        <button class="primary" onclick="restartGame()">إعادة التحقيق</button> <!-- زر إعادة اللعبة من البداية -->
+        <button class="secondary" onclick="openTeacherDashboard()">عرض التقرير التشخيصي</button> <!-- زر فتح التقرير التشخيصي -->
+      </div>
+    </section>
+
+    <!-- ═══ 5. شاشة لوحة المعلم والتقارير التشخيصية ═══ -->
+    <section class="panel hidden" id="teacherScreen">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">إدارة الفصول والتقارير التشخيصية</p>
+          <h1>📊 لوحة المعلم</h1>
+        </div>
+        <button class="secondary" onclick="closeTeacherDashboard()">إغلاق اللوحة</button> <!-- زر إغلاق لوحة المعلم -->
+      </div>
+      <div class="teacher-filter">
+        <input type="text" id="filterClassInput" placeholder="تصفية بكود المجموعة / الفصل..." oninput="renderTeacherReports()"> <!-- تصفية حسب كود المجموعة -->
+        <button class="secondary" onclick="clearAllReports()">مسح التقارير</button> <!-- زر مسح جميع التقارير -->
+      </div>
+      <div id="teacherReportsContainer" class="reports-list"></div> <!-- مكان عرض بطاقات التقارير -->
     </section>
   </main>
 
-  <footer>Code Detective • لعبة تعليمية لتطبيق مهارات Python</footer>
-  <script src="script.js"></script>
+  <footer>Code Detective • لعبة تعليمية لتطبيق مهارات Python</footer> <!-- تذييل الصفحة -->
+  <script src="script.js"></script> <!-- ربط ملف الجافاسكربت -->
 </body>
 </html>
