@@ -1,4 +1,3 @@
-
 // القضايا الست: Code Detective
 const cases = [
   {
@@ -153,6 +152,75 @@ let pythonLoading = null;
 
 const $ = (id) => document.getElementById(id);
 
+// --- نظام المؤثرات الصوتية الشامل (Web Audio API) ---
+let audioCtx = null;
+
+function getAudioContext() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = "sine", delay = 0, volume = 0.1) {
+  const ctx = getAudioContext();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+  gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(ctx.currentTime + delay);
+  osc.stop(ctx.currentTime + delay + duration);
+}
+
+// صوت نقرة الزر
+function playClickSound() {
+  playTone(600, 0.06, "sine", 0, 0.07);
+}
+
+// صوت فتح التلميح
+function playHintSound() {
+  playTone(440, 0.1, "sine", 0, 0.08);
+  playTone(660, 0.16, "sine", 0.07, 0.08);
+}
+
+// صوت بدء تشغيل الكود
+function playRunSound() {
+  playTone(350, 0.08, "triangle", 0, 0.07);
+  playTone(480, 0.08, "triangle", 0.06, 0.07);
+}
+
+// صوت النجاح وحل القضية
+function playSuccessSound() {
+  playTone(523.25, 0.18, "triangle", 0, 0.12);     // C5
+  playTone(659.25, 0.18, "triangle", 0.12, 0.12);  // E5
+  playTone(783.99, 0.35, "triangle", 0.24, 0.12);  // G5
+}
+
+// صوت الخطأ في الحل
+function playErrorSound() {
+  playTone(220, 0.18, "sawtooth", 0, 0.05);
+  playTone(170, 0.28, "sawtooth", 0.14, 0.05);
+}
+
+// صوت الفوز وإنهاء القضايا الست
+function playWinSound() {
+  playTone(523.25, 0.15, "triangle", 0, 0.13);     // C5
+  playTone(659.25, 0.15, "triangle", 0.12, 0.13);  // E5
+  playTone(783.99, 0.15, "triangle", 0.24, 0.13);  // G5
+  playTone(1046.50, 0.55, "triangle", 0.36, 0.15); // C6
+}
+
 // التنقل بين الشاشات
 function showScreen(screenId) {
   ["homeScreen", "casesScreen", "caseScreen", "finishScreen"]
@@ -171,12 +239,14 @@ function updateHeader() {
 
 // بدء اللعبة
 function startGame() {
+  playClickSound();
   showScreen("casesScreen");
   renderCases();
 }
 
 // العودة للرئيسية
 function goHome() {
+  playClickSound();
   showScreen("homeScreen");
 }
 
@@ -210,7 +280,10 @@ function renderCases() {
     `;
 
     card.querySelector("button")
-      .addEventListener("click", () => openCase(index));
+      .addEventListener("click", () => {
+        playClickSound();
+        openCase(index);
+      });
 
     grid.appendChild(card);
   });
@@ -262,11 +335,13 @@ function openCase(index) {
 
 // إظهار التلميح
 function toggleHint() {
+  playHintSound();
   $("caseHint").classList.toggle("visible");
 }
 
 // استعادة الكود المبدئي
 function resetCode() {
+  playClickSound();
   $("pythonCode").value = cases[currentCase].starter;
 
   $("output").textContent = "تمت استعادة الكود المبدئي.";
@@ -275,11 +350,12 @@ function resetCode() {
 
 // العودة لقائمة القضايا
 function backToCases() {
+  playClickSound();
   showScreen("casesScreen");
   renderCases();
 }
 
- // تحميل Python داخل المتصفح
+// تحميل Python داخل المتصفح
 async function getPython() {
   if (pyodideInstance) return pyodideInstance;
 
@@ -295,13 +371,14 @@ async function getPython() {
 
 // تشغيل الكود واختبار الحل
 async function runCode() {
+  playRunSound();
   const code = $("pythonCode").value;
   const output = $("output");
   const runButton = $("runButton");
   const item = cases[currentCase];
 
   output.className = "output";
-  output.textContent = "⏳ جاري تحميل  وتشغيل الاختبارات...";
+  output.textContent = "⏳ جاري تحميل وتشغيل الاختبارات...";
   runButton.disabled = true;
 
   try {
@@ -432,10 +509,8 @@ test_result
     const message = String(result ?? "");
 
     if (message === "ALL_TESTS_PASSED") {
-      output.textContent =
-    
-        "أحسنت! تم حل القضية بنجاح.";
-
+      playSuccessSound();
+      output.textContent = "أحسنت! تم حل القضية بنجاح.";
       output.classList.add("success");
 
       if (!completed.has(currentCase)) {
@@ -447,6 +522,7 @@ test_result
       updateHeader();
 
     } else {
+      playErrorSound();
       const messages = {
         "FUNCTION_ERROR":
           "تأكد من كتابة الكود",
@@ -475,6 +551,7 @@ test_result
     }
 
   } catch (error) {
+    playErrorSound();
     output.textContent =
       "حدث خطأ أثناء التشغيل" + error;
 
@@ -488,6 +565,7 @@ test_result
 // الانتقال إلى القضية التالية
 function nextCase() {
   if (currentCase === cases.length - 1) {
+    playWinSound();
     $("finalScore").textContent =
       `نتيجتك: ${score} من ${cases.length * 100} نقطة`;
 
@@ -496,11 +574,13 @@ function nextCase() {
     return;
   }
 
+  playClickSound();
   openCase(currentCase + 1);
 }
 
 // إعادة تشغيل اللعبة من البداية
 function restartGame() {
+  playClickSound();
   currentCase = 0;
   completed = new Set();
   score = 0;
