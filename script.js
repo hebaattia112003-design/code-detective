@@ -1,4 +1,4 @@
-// ═══ 1. بيانات القضايا الست (عدّلي هنا لو الدكتورة طلبت تغيير سؤال أو تلميح أو اختبار) ═══
+// ═══ 1. بيانات القضايا الست مع التغذية الراجعة الدرامية لكل حالة ═══
 const cases = [
   {
     title: "اختفاء نتيجة الحساب",
@@ -20,7 +20,15 @@ const cases = [
       { args: [20, 4], expected: 80 },
       { args: [12, 1], expected: 12 }
     ],
-    mode: "return"
+    mode: "return",
+    successTitle: "تم إنقاذ نظام الفواتير!",
+    successIcon: "✅",
+    successMessage: "أحسنت أيها المحقق! استعدت نتيجة الحساب، وعادت الفواتير للوصول إلى العملاء بدقة تامة.",
+    successVideo: "",
+    failTitle: "الفاتورة ما زالت فارغة!",
+    failIcon: "⚠️",
+    failMessage: "النتيجة لم تصل بعد إلى الفاتورة، والعملاء ما زالوا ينتظرون إتمام مشترياتهم. راجع الكود وحاول مجدداً!",
+    failVideo: ""
   },
   {
     title: "متوسط درجات الطلاب",
@@ -42,7 +50,15 @@ const cases = [
       { args: [60, 70, 80], expected: 70 },
       { args: [50, 50, 50], expected: 50 }
     ],
-    mode: "print"
+    mode: "print",
+    successTitle: "نتائج الطلاب دقيقة!",
+    successIcon: "✅",
+    successMessage: "أحسنت أيها المحقق! تم حساب متوسط الدرجات بنجاح وصدرت الشهادات لجميع الطلاب دون أي خطأ.",
+    successVideo: "",
+    failTitle: "خطأ في حساب المتوسط!",
+    failIcon: "⚠️",
+    failMessage: "لا تزال المدرسة غير قادرة على إصدار متوسط الدرجات الصحيح للطلاب. راجع المعادلة وحاول مرة أخرى.",
+    failVideo: ""
   },
   {
     title: "قرار النجاح الغامض",
@@ -63,35 +79,51 @@ const cases = [
       { args: [50], expected: true },
       { args: [49], expected: false }
     ],
-    mode: "print"
+    mode: "print",
+    successTitle: "تم تحديد حالة الطلاب بنجاح!",
+    successIcon: "✅",
+    successMessage: "عمل رائع أيها المحقق! النظام الآن يفرز الناجحين بدقة، وعاد الاطمئنان إلى الطلاب وأولياء الأمور.",
+    successVideo: "",
+    failTitle: "قرار النجاح غير دقيق!",
+    failIcon: "⚠️",
+    failMessage: "لا يزال هناك التباس في تحديد حالة الطلاب الناجحين. راجع شرط المقارنة وجرّب مرة أخرى.",
+    failVideo: ""
   },
   {
-    title: "تكلفة الرحلة المجهولة",
-    icon: "🚌",
+    title: "اختراق نظام المكتبة",
+    icon: "🏛️",
     difficulty: "متوسط",
-    story: "تنظم المدرسة رحلة، وتريد حساب نصيب كل طالب من تكلفة الحافلة بالتساوي.",
-    task: "أنشئ دالة تستقبل تكلفة الرحلة وعدد الطلاب، وتحسب نصيب الفرد باستخدام القسمة، ثم تطبع الناتج.",
+    story: "تم اختراق نظام المكتبة الكبرى وتوقفت خدمة توزيع الكتب والموارد بالتساوي على الطلاب والباحثين. ساعد في إعادة تشغيل النظام بحساب نصيب كل طالب من تكلفة الحجز بالتساوي.",
+    task: "أنشئ دالة تستقبل التكلفة الإجمالية وعدد الطلاب، وتحسب نصيب الفرد باستخدام القسمة، ثم تطبع الناتج.",
     skills: [
       "تمرير البيانات إلى الدالة",
       "استخدام parameters",
       "اختيار العملية الحسابية المناسبة",
       "طباعة الناتج باستخدام print"
     ],
-    hint: "نصيب الفرد يساوي تكلفة الرحلة مقسومة على عدد الطلاب.",
+    hint: "نصيب الفرد يساوي التكلفة الإجمالية مقسومة على عدد الطلاب.",
     starter: "",
     tests: [
       { args: [1200, 30], expected: 40 },
       { args: [900, 15], expected: 60 },
       { args: [500, 10], expected: 50 }
     ],
-    mode: "print"
+    mode: "print",
+    successTitle: "تم القبض على مخترق المكتبة!",
+    successIcon: "🎉",
+    successMessage: "أنت كمحقق ناجح اكتشفت فين الغلط، وبالتالي تم القبض على مخترق المنصة! رجعت الكتب للناس تقرأ من جديد، لأن القراءة هي حياتنا وعاد النور للمعرفة والبحث.",
+    successVideo: "",
+    failTitle: "المخترق ما زال طليقاً!",
+    failIcon: "🚨",
+    failMessage: "المخترق لسه مسيطر على النظام! الناس مش عارفة تقرأ، ومش عارفة تنمي مهاراتها ولا تتعلم، الباحثين مش عارفين يجيبوا معلومات، والطلبة مش عارفين يذاكروا. راجع الكود وأنقذ المكتبة!",
+    failVideo: ""
   },
   {
-    title: "شفرة الخصم المعيوبة",
-    icon: "🏷️",
+    title: "أزمة خزنة البنك",
+    icon: "🏦",
     difficulty: "متوسط",
-    story: "اكتشف المحقق أن برنامج المتجر يحسب السعر بعد الخصم بطريقة خاطئة. المطلوب اكتشاف الخطأ المنطقي وتصحيحه.",
-    task: "افحص الكود المبدئي. يحسب البرنامج قيمة الخصم بصورة صحيحة، لكنه يضيفها إلى السعر بدلًا من طرحها. صحح الخطأ حتى يطبع السعر بعد الخصم.",
+    story: "تعطل نظام خزنة البنك وأصبح يضيف نسبة الخصم إلى الرصيد بدلاً من طرحها! هذا الخطأ المنطقي يهدد مدخرات الناس وحساباتهم. اكتشف الخطأ وصححه فوراً.",
+    task: "افحص الكود المبدئي. يحسب البرنامج قيمة الخصم بصورة صحيحة، لكنه يضيفها إلى السعر بدلًا من طرحها. صحح الخطأ حتى يطبع السعر النهائي الصحيح.",
     skills: [
       "قراءة كود Python",
       "اكتشاف الخطأ المنطقي",
@@ -99,7 +131,7 @@ const cases = [
       "تنفيذ العمليات الحسابية",
       "اختبار الحل بقيم مختلفة"
     ],
-    hint: "احسب قيمة الخصم أولًا، ثم اطرحها من السعر الأصلي.",
+    hint: "احسب قيمة الخصم أولًا، ثم اطرحها من السعر الأصلي بدلًا من جمعها.",
     starter:
 `def discounted_price(price, discount_percent):
     discount = price * discount_percent / 100
@@ -112,14 +144,22 @@ discounted_price(200, 10)`,
       { args: [100, 25], expected: 75 },
       { args: [80, 0], expected: 80 }
     ],
-    mode: "print"
+    mode: "print",
+    successTitle: "تم تأمين أموال الناس بنجاح!",
+    successIcon: "🛡️",
+    successMessage: "أنت كمحقق ناجح اكتشفت فين الغلطة، وبالتحقيق بتاعك قدرت ترجع فلوس الناس في الحسابات وما حصلش أي لخبطة، وأمنت مدخراتهم بالكامل!",
+    successVideo: "",
+    failTitle: "كارثة في حسابات العملاء!",
+    failIcon: "😭",
+    failMessage: "العملاء في حالة انهيار وبيصرخوا: «فلوسي ضاعت! مستقبلي وشقا عمري كله راح!». الخطأ المنطقي لسه موجود في النظام، صحح الكود بسرعة وأنقذ الموقف!",
+    failVideo: ""
   },
   {
-    title: "المتجر الذكي",
-    icon: "🧾",
+    title: "المواجهة الكبرى في المدينة",
+    icon: "⚡",
     difficulty: "تحدٍ نهائي",
-    story: "وصل المحقق إلى القضية الأخيرة. يحتاج متجر إلى حساب إجمالي المشتريات، وتطبيق خصم إذا وصل الإجمالي إلى 500 أو أكثر.",
-    task: "أنشئ دالة تستقبل سعر القطعة وعدد القطع. احسب الإجمالي، وإذا كان 500 أو أكثر فاطبع الإجمالي بعد خصم 10%. أما إذا كان أقل من 500 فاطبع الإجمالي كما هو.",
+    story: "القضية الأخيرة! يحاول المخترق تعطيل كل خدمات المدينة الرئيسية من كهرباء ومياه وغاز. اكتب دالة ذكية تحسب إجمالي الاستهلاك وتطبق خصم 10% إذا وصل إلى 500 أو أكثر لتستقر الشبكة وتعود الحياة للمدينة.",
+    task: "أنشئ دالة تستقبل سعر الوحدة وعدد الوحدات. احسب الإجمالي، وإذا كان 500 أو أكثر فاطبع الإجمالي بعد خصم 10%. أما إذا كان أقل من 500 فاطبع الإجمالي كما هو.",
     skills: [
       "دمج أكثر من parameter",
       "تنظيم خطوات الحل",
@@ -134,7 +174,15 @@ discounted_price(200, 10)`,
       { args: [100, 3], expected: 300 },
       { args: [50, 10], expected: 450 }
     ],
-    mode: "print"
+    mode: "print",
+    successTitle: "المدينة عادت للحياة!",
+    successIcon: "🌆",
+    successMessage: "بطل المدينة! النور رجع والناس كلها مبسوطة، والعيال بتلعب في الشوارع، والكل بيشكرك على إنقاذك للمدينة من الانهيار!",
+    successVideo: "",
+    failTitle: "ظلام شامل في المدينة!",
+    failIcon: "🌑",
+    failMessage: "النور قطع، والغاز والميه وكل خدمات المدينة انهارت بالكامل! لا تستسلم أيها المحقق، راجع الدالة وأعد الحياة إلى المدينة!",
+    failVideo: ""
   }
 ];
 
@@ -266,7 +314,7 @@ function clearAllReports() {
   renderTeacherReports();
 }
 
-// ═══ 7. نظام المؤثرات الصوتية الشامل ═══
+// ═══ 7. نظام المؤثرات الصوتية ═══
 let audioCtx = null;
 
 function getAudioContext() {
@@ -312,14 +360,57 @@ function playWinSound() {
   playTone(1046.50, 0.55, "triangle", 0.36, 0.15);
 }
 
-// تشغيل صوت التصفيق الحقيقي
 function playApplauseSound() {
   const applause = new Audio("تصفبق.mp3");
-  applause.volume = 0.7; // مستوى الصوت (من 0.1 إلى 1.0)
+  applause.volume = 0.7;
   applause.play().catch(() => {});
 }
 
-// ═══ 8. التنقل بين الشاشات وتحديث الشريط العلوي ═══
+// ═══ 8. نافذة التغذية الراجعة الدرامية ═══
+function showFeedbackOverlay(isSuccess, techNote) {
+  const item = cases[currentCase];
+  const overlay = $("feedbackOverlay");
+  const card = $("feedbackCard");
+  const video = $("feedbackVideo");
+
+  card.className = "feedback-card " + (isSuccess ? "win" : "lose");
+  $("feedbackIcon").textContent = isSuccess ? item.successIcon : item.failIcon;
+  $("feedbackTitle").textContent = isSuccess ? item.successTitle : item.failTitle;
+  $("feedbackMessage").textContent = isSuccess ? item.successMessage : item.failMessage;
+  $("feedbackTechNote").textContent = techNote;
+
+  const videoSrc = isSuccess ? item.successVideo : item.failVideo;
+  if (videoSrc) {
+    video.src = videoSrc;
+    video.classList.remove("hidden");
+    video.play().catch(() => {});
+  } else {
+    video.pause();
+    video.removeAttribute("src");
+    video.classList.add("hidden");
+  }
+
+  $("feedbackNextBtn").classList.toggle("hidden", !isSuccess);
+  $("feedbackNextBtn").textContent = currentCase === cases.length - 1
+    ? "استلام شارة المحقق الناجح 🛡️"
+    : "القضية التالية ←";
+
+  overlay.classList.remove("hidden");
+}
+
+function closeFeedbackOverlay() {
+  playClickSound();
+  const video = $("feedbackVideo");
+  video.pause();
+  $("feedbackOverlay").classList.add("hidden");
+}
+
+function proceedFromFeedback() {
+  closeFeedbackOverlay();
+  nextCase();
+}
+
+// ═══ 9. التنقل بين الشاشات وتحديث الشريط العلوي ═══
 function showScreen(screenId) {
   ["homeScreen", "casesScreen", "caseScreen", "finishScreen", "teacherScreen"]
     .forEach(id => $(id).classList.add("hidden"));
@@ -349,7 +440,7 @@ function goHome() {
   showScreen("homeScreen");
 }
 
-// ═══ 9. بناء وعرض بطاقات القضايا الست ═══
+// ═══ 10. بناء وعرض بطاقات القضايا الست ═══
 function renderCases() {
   const grid = $("caseGrid");
   grid.innerHTML = "";
@@ -379,7 +470,7 @@ function renderCases() {
   updateHeader();
 }
 
-// ═══ 10. فتح قضية معينة وملء بياناتها ═══
+// ═══ 11. فتح قضية معينة وملء بياناتها ═══
 function openCase(index) {
   if (index > 0 && !completed.has(index - 1)) return;
   currentCase = index;
@@ -423,7 +514,7 @@ function backToCases() {
   renderCases();
 }
 
-// ═══ 11. تحميل مشغل Python (Pyodide) ═══
+// ═══ 12. تحميل مشغل Python (Pyodide) ═══
 async function getPython() {
   if (pyodideInstance) return pyodideInstance;
   if (!pythonLoading) {
@@ -435,7 +526,7 @@ async function getPython() {
   return pythonLoading;
 }
 
-// ═══ 12. محرك تشغيل واختبار كود الطالب بمرونة ═══
+// ═══ 13. محرك تشغيل واختبار كود الطالب ═══
 async function runCode() {
   playRunSound();
   const code = $("pythonCode").value;
@@ -548,6 +639,7 @@ test_result
 
       $("nextButton").classList.remove("hidden");
       updateHeader();
+      showFeedbackOverlay(true, "✓ نجحت جميع اختبارات Python الثلاثة بنجاح (+100 نقطة).");
     } else {
       playErrorSound();
       const messages = {
@@ -567,8 +659,10 @@ test_result
         "RUNTIME_ERROR": "أسماء المتغيرات أو الاستدعاء"
       };
       errorHistoryInCurrentCase.push(errorLabels[message] || "مراجعة الكود");
-      output.textContent = "لم تُحل القضية بعد! " + (messages[message] || "راجع الكود وحاول مرة أخرى.");
+      const techMsg = messages[message] || "راجع الكود وحاول مرة أخرى.";
+      output.textContent = "لم تُحل القضية بعد! " + techMsg;
       output.classList.add("error");
+      showFeedbackOverlay(false, "ملاحظة فنية: " + techMsg);
     }
   } catch (error) {
     playErrorSound();
@@ -579,7 +673,7 @@ test_result
   }
 }
 
-// ═══ 13. الانتقال للقضية التالية أو شاشة النهاية مع التصفيق ═══
+// ═══ 14. الانتقال للقضية التالية أو شاشة النهاية ═══
 function nextCase() {
   if (currentCase === cases.length - 1) {
     playWinSound();
@@ -593,7 +687,7 @@ function nextCase() {
   openCase(currentCase + 1);
 }
 
-// ═══ 14. إعادة اللعبة من البداية ═══
+// ═══ 15. إعادة اللعبة من البداية ═══
 function restartGame() {
   playClickSound();
   currentCase = 0;
