@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Detective | المحقق البرمجي</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+</head>
+<body>
+
+  <!-- ═══ الشريط العلوي الثابت ═══ -->
+  <header class="topbar">
+    <div class="brand">🕵️ CODE DETECTIVE</div>
+    <div class="top-controls">
+      <div class="top-info">
+        <span id="studentBadge">المحقق: زائر</span>
+        <span id="progressText">التقدم: 0 / 6</span>
+        <span id="scoreText">النقاط: 0</span>
+      </div>
+      <div class="tool-buttons">
+        <button class="icon-btn" onclick="changeFontSize(1)" title="تكبير الخط">A+</button>
+        <button class="icon-btn" onclick="changeFontSize(-1)" title="تصغير الخط">A-</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️</button>
+        <button class="icon-btn" onclick="openTeacherDashboard()" title="لوحة المعلم والتقارير">📊 المعلم</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ═══ 1. الصفحة الرئيسية ═══ -->
+    <section class="panel home-screen" id="homeScreen">
+      <div class="big-icon">🕵️‍♂️</div>
+      <p class="eyebrow">ملفات سرية • قسم التحقيقات البرمجية</p>
+      <h1>CODE DETECTIVE</h1>
+      <h2>المحقق البرمجي</h2>
+      <p class="intro">ستواجه ست قضايا متدرجة. افحص الأدلة، اكتب دوال Python، اختبر الحلول، واكتشف الأخطاء حتى تغلق جميع الملفات وتنال شارة المحقق الناجح.</p>
+
+      <div class="profile-box">
+        <input type="text" id="studentNameInput" placeholder="اكتب اسمك (ملف المحقق)" autocomplete="off">
+        <input type="text" id="classCodeInput" placeholder="كود الفصل / المجموعة (اختياري)" autocomplete="off">
+      </div>
+
+      <button class="primary" onclick="startGame()">🔍 ابدأ التحقيق</button>
+      <p class="small-note">يُحفظ تقدمك تلقائياً على هذا الجهاز. تحتاج اللعبة إلى اتصال بالإنترنت لتحميل مشغل Python عند أول استخدام.</p>
+    </section>
+
+    <!-- ═══ 2. شاشة عرض القضايا الست ═══ -->
+    <section class="panel hidden" id="casesScreen">
+      <div class="section-heading">
+        <div><p class="eyebrow">لوحة التحقيقات</p><h1>ملفات القضايا</h1></div>
+        <div class="stamp">سري للغاية</div>
+      </div>
+      <p class="intro">اختر القضية التالية. ستُفتح القضايا بالترتيب حتى تتدرّب على المهارات خطوة بخطوة.</p>
+      <div class="case-grid" id="caseGrid"></div>
+      <button class="secondary" onclick="goHome()">العودة للرئيسية</button>
+    </section>
+
+    <!-- ═══ 3. شاشة حل القضية ومحرر بايثون ═══ -->
+    <section class="panel hidden" id="caseScreen">
+      <div class="case-header">
+        <div><p class="eyebrow" id="caseNumber">القضية 001</p><h1 id="caseTitle"></h1></div>
+        <span class="difficulty" id="caseDifficulty"></span>
+      </div>
+      <div class="story-box">
+        <h3>📁 بلاغ القضية</h3>
+        <p id="caseStory"></p>
+      </div>
+      <div class="two-columns">
+        <div class="evidence-box">
+          <h3>🔎 الأدلة والمطلوب</h3>
+          <p id="caseTask"></p>
+          <div class="hint" id="caseHint"></div>
+          <button class="hint-button" onclick="toggleHint()">إظهار تلميح</button>
+        </div>
+        <div class="evidence-box">
+          <h3>🧰 مهارات التحقيق</h3>
+          <ul id="skillsList"></ul>
+          <p class="test-info" id="testInfo"></p>
+        </div>
+      </div>
+      <div class="editor-box">
+        <div class="editor-heading"><h3>💻 محرر Python</h3><span>اكتب الحل ثم شغّله</span></div>
+        <textarea id="pythonCode" dir="ltr" spellcheck="false" autocapitalize="off"></textarea>
+        <div class="editor-actions">
+          <button class="secondary" onclick="resetCode()">مسح</button>
+          <button class="primary" id="runButton" onclick="runCode()">▶ تشغيل واختبار</button>
+        </div>
+        <div id="output" class="output" aria-live="polite">نتيجة تشغيل الكود ستظهر هنا.</div>
+      </div>
+      <div class="bottom-actions">
+        <button class="secondary" onclick="backToCases()">العودة إلى القضايا</button>
+        <button class="primary hidden" id="nextButton" onclick="nextCase()">القضية التالية ←</button>
+      </div>
+    </section>
+
+    <!-- ═══ 4. شاشة النهاية والفوز (فيديو الشارة بحجم ثابت) ═══ -->
+    <section class="panel hidden" id="finishScreen">
+      <div class="badge-container">
+        <video id="badgeVideo" playsinline controls width="480" height="270" style="width: 480px; max-width: 100%; height: 270px; max-height: 270px; object-fit: contain; display: block; margin: 0 auto 14px; border-radius: 14px; border: 2px solid #f5c451; box-shadow: 0 0 30px rgba(245, 196, 81, 0.45); background: #000;">
+          <source src="videos/end.mp4" type="video/mp4">
+          متصفحك لا يدعم تشغيل الفيديو.
+        </video>
+      </div>
+      <h2 id="finalDetectiveName" class="final-detective-name"></h2>
+      <p class="intro">أنهيت القضايا الست، وأثبتّ جدارتك في حماية الأنظمة وبناء دوال Python وتصحيحها في أصعب المواقف. لقد استحققت شارة المحقق الناجح بجدارة!</p>
+      <div class="final-score" id="finalScore"></div>
+      <div class="bottom-actions" style="justify-content: center;">
+        <button class="primary" onclick="restartGame()">إعادة التحقيق</button>
+        <button class="secondary" onclick="openTeacherDashboard()">عرض التقرير التشخيصي</button>
+      </div>
+    </section>
+
+    <!-- ═══ 5. شاشة لوحة المعلم والتقارير التشخيصية ═══ -->
+    <section class="panel hidden" id="teacherScreen">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">إدارة الفصول والتقارير التشخيصية</p>
+          <h1>📊 لوحة المعلم</h1>
+        </div>
+        <button class="secondary" onclick="closeTeacherDashboard()">إغلاق اللوحة</button>
+      </div>
+      <div class="teacher-filter">
+        <input type="text" id="filterClassInput" placeholder="تصفية بكود المجموعة / الفصل..." oninput="renderTeacherReports()">
+        <button class="secondary" onclick="clearAllReports()">مسح التقارير</button>
+      </div>
+      <div id="teacherReportsContainer" class="reports-list"></div>
+    </section>
+  </main>
+
+  <!-- ═══ نافذة التغذية الراجعة الدرامية (ملء الشاشة / Overlay) ═══ -->
+  <div id="feedbackOverlay" class="feedback-overlay hidden" role="dialog" aria-modal="true">
+    <div class="feedback-card" id="feedbackCard">
+      <div class="feedback-icon" id="feedbackIcon"></div>
+      <h2 id="feedbackTitle"></h2>
+      <video id="feedbackVideo" class="feedback-video hidden" controls playsinline></video>
+      <p class="feedback-message" id="feedbackMessage"></p>
+      <p class="feedback-tech-note" id="feedbackTechNote"></p>
+      <div class="feedback-actions">
+        <button class="secondary" onclick="closeFeedbackOverlay()">مراجعة الكود</button>
+        <button class="primary hidden" id="feedbackNextBtn" onclick="proceedFromFeedback()">متابعة التحقيق ←</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Code Detective • لعبة تعليمية لتطبيق مهارات Python</footer>
+  <script src="script.js"></script>
+</body>
+</html>
